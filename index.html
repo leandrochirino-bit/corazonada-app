@@ -47,7 +47,7 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 24px}
 .b-debe{background:var(--warnBg);color:var(--warn)}.b-renovar,.b-vencida{background:var(--amberBg);color:var(--amber)}.b-ok{background:var(--okBg);color:var(--ok)}.b-ultima{background:var(--sandSoft)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--navyBg);color:#fff;font-weight:700;cursor:pointer}
 .btn.sec2{background:var(--sandSoft);color:var(--ink)}.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}.btn.danger{background:var(--warnBg);color:var(--warn)}
-.btn.full{width:100%}.btn:disabled{opacity:.5}
+.btn.full{width:100%}.btn.wa{background:#1F8F4E;color:#fff}.btn:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{background:var(--surf);border-radius:14px;padding:12px;border:1px solid var(--line)}.stat b{display:block;font-size:clamp(16px,4.6vw,22px);font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat span{font-size:13px;color:var(--mute)}
@@ -285,7 +285,7 @@ function formAlumna(a){
   openSheet(a.nombre?'Editar alumna':'Nueva alumna',`<form id="fA">
   <label>Nombre y apellido<input name="nombre" required value="${esc(a.nombre)}" autocomplete="off"></label>
   <label>Turno al que se anota<select name="turnoId"><option value="">Sin turno fijo</option>${turnosOrd().map(t=>`<option value="${esc(t.id)}"${t.id===a.turnoId?' selected':''}>${esc(turnoTxt(t))}</option>`).join('')}</select></label>
-  <div class="two"><label>Teléfono<input name="tel" type="tel" value="${esc(a.tel)}"></label><label>DNI<input name="dni" inputmode="numeric" value="${esc(a.dni)}"></label></div>
+  <div class="two"><label>Celular<input name="tel" type="tel" value="${esc(a.tel)}" placeholder="Ej: 11 2345 6789"></label><label>DNI<input name="dni" inputmode="numeric" value="${esc(a.dni)}"></label></div>
   <label>Email<input name="email" type="email" value="${esc(a.email)}"></label>
   <div class="two"><label>Nacimiento<input name="nac" type="date" value="${esc(a.nac)}"></label><label>Fecha de alta<input name="alta" type="date" value="${esc(a.alta)}"></label></div>
   <label>Dirección<input name="dir" value="${esc(a.dir)}"></label>
@@ -303,7 +303,7 @@ function verAlumna(id,fallback){
     const pz=Object.values(S.piezas).filter(p=>p.alumnaId===id);
     const deuda=pz.filter(p=>!p.pagada).reduce((t,p)=>t+importe(p),0);
     $('#sheet').querySelector('.sh h2').textContent=a.nombre;
-    $('#aBody').innerHTML=`<div class="card"><div class="row"><span class="big">${s.rest}</span><span class="grow" style="flex:1">clases pagas disponibles<br>${badge(s)}</span></div><p class="mute" style="margin:8px 0 0">${s.pagadas} pagadas · ${s.usadas} asistidas</p><button class="btn full mt" data-act="nuevoPago" data-id="${esc(id)}">Registrar pago de cuota</button></div>
+    $('#aBody').innerHTML=`<div class="card"><div class="row"><span class="big">${s.rest}</span><span class="grow" style="flex:1">clases pagas disponibles<br>${badge(s)}</span></div><p class="mute" style="margin:8px 0 0">${s.pagadas} pagadas · ${s.usadas} asistidas</p><button class="btn full mt" data-act="nuevoPago" data-id="${esc(id)}">Registrar pago de cuota</button><button class="btn wa full mt" data-act="whatsapp" data-id="${esc(id)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.2-.4-.3z"/></svg>Enviar resumen por WhatsApp</button></div>
     <div class="sec"><h3>Datos</h3><dl class="kv mt">${[['Turno',turnoTxt(S.turnos[a.turnoId])],['Teléfono',a.tel],['DNI',a.dni],['Email',a.email],['Nacimiento',fFecha(a.nac)],['Dirección',a.dir],['Emergencia',a.emerg],['Alta',fFecha(a.alta)],['Notas',a.notas]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="two mt"><button class="btn ghost" data-act="editAlumna" data-id="${esc(id)}">Editar datos</button><button class="btn danger" data-act="borrarAlumna" data-id="${esc(id)}">Eliminar</button></div></div>
     <div class="sec"><h3>Pagos</h3><div class="list mt">${s.pagos.slice().reverse().map(p=>`<div class="item" style="cursor:default"><span class="grow"><b>${esc(fFecha(p.fecha))}</b><small>${esc(p.clases)} clases · ${p.medio==='transferencia'?'Transferencia':'Efectivo'}${p.nota?' · '+esc(p.nota):''}</small></span><span class="money">${money(p.monto)}</span><button class="x" aria-label="Borrar pago" data-act="borrarPago" data-id="${esc(p.id)}">×</button></div>`).join('')||'<div class="empty">Sin pagos registrados.</div>'}</div></div>
@@ -311,6 +311,45 @@ function verAlumna(id,fallback){
     <div class="sec"><h3>Piezas (${pz.length})</h3>${pz.length?`<p>Debe por piezas: <span class="money">${money(deuda)}</span></p>`:'<div class="empty">Sin piezas.</div>'}${pz.map(p=>`<button class="item mt" data-act="verPieza" data-id="${esc(p.id)}"><span class="grow"><b>${esc(p.descripcion)}</b><small>${p.pagada?'Pagada':'Sin pagar'} · ${p.entregada?'Entregada':'Sin entregar'}</small></span><span class="money">${money(importe(p))}</span></button>`).join('')}</div>`;
   };
   openSheet('', '<div id="aBody"></div>',draw);draw();
+}
+function resumenWA(id){
+  const a=S.alumnas[id],s=saldo(id),ult=s.ult;
+  const dia=f=>{const t=parse(f).toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});return t.charAt(0).toUpperCase()+t.slice(1)};
+  const L=[`Hola ${a.nombre.split(' ')[0]}! Te paso el resumen de Corazonada Cerámica.`,''];
+  if(ult){
+    L.push('*Último pago de cuota*',`${fFecha(ult.fecha)} · ${ult.clases} clases · ${money(ult.monto)} (${ult.medio==='transferencia'?'transferencia':'efectivo'})`,'');
+    const cl=Object.values(S.asistencias).filter(x=>(x.presentes||[]).includes(id)&&x.fecha>=ult.fecha).sort((x,y)=>x.fecha.localeCompare(y.fecha));
+    L.push(`*Clases desde ese pago (${cl.length})*`);
+    if(cl.length)cl.forEach((x,i)=>{const t=S.turnos[x.turnoId];L.push(`${i+1}. ${dia(x.fecha)}${t?` · ${t.inicio} a ${t.fin}`:''}${t&&a.turnoId!==x.turnoId?' (recuperó)':''}`)});
+    else L.push('Todavía no viniste a ninguna clase.');
+  }else L.push('*Cuota*','No tengo registrado ningún pago de cuota.');
+  L.push(s.rest>0?`Te ${s.rest===1?'queda 1 clase paga':`quedan ${s.rest} clases pagas`}.`:s.rest===0?'Ya usaste todas las clases de la cuota.':`Tenés ${-s.rest} ${s.rest===-1?'clase':'clases'} sin pagar.`,'');
+  const pz=Object.values(S.piezas).filter(p=>p.alumnaId===id&&!p.entregada).sort((x,y)=>(x.fecha||'').localeCompare(y.fecha||''));
+  L.push('*Piezas pendientes de entrega*');
+  if(pz.length){
+    pz.forEach(p=>L.push(`• ${p.descripcion} (${p.estado==='cruda'?'cruda':'bizcochada'}): ${money(importe(p))}${p.pagada?' · pagada':' · a pagar'}`));
+    const debe=pz.filter(p=>!p.pagada).reduce((t,p)=>t+importe(p),0);
+    L.push(`Total a pagar por piezas: ${money(debe)}`);
+  }else L.push('No tenés piezas pendientes de entrega.');
+  L.push('','¡Gracias!');
+  return L.join('\n');
+}
+function telWA(t){
+  let d=String(t||'').replace(/\D/g,'');if(!d)return'';
+  if(d.startsWith('00'))d=d.slice(2);
+  if(d.startsWith('549'))return d;
+  if(d.startsWith('54'))return '549'+d.slice(2);
+  if(d.startsWith('0'))d=d.slice(1);
+  d=d.replace(/^(\d{2,4})15(\d{6,8})$/,(m,a,n)=>(a+n).length===10?a+n:m);
+  return d.length===10?'549'+d:'';
+}
+function enviarWA(id){
+  const a=S.alumnas[id];if(!a)return;const tel=telWA(a.tel);
+  openSheet('Resumen para WhatsApp',`<form id="fW"><p class="mute" style="margin:0">${tel?`Se envía a ${esc(a.tel)}.`:'No hay un celular válido cargado: vas a elegir el contacto en WhatsApp.'} Podés corregir el texto antes de mandarlo.</p>
+  <textarea name="t" style="min-height:300px">${esc(resumenWA(id))}</textarea>
+  <button class="btn wa full">Abrir WhatsApp</button><button type="button" class="btn ghost full" id="wCopy">Copiar texto</button></form>`);
+  $('#fW').onsubmit=e=>{e.preventDefault();const t=e.target.t.value;const url=`https://wa.me/${tel}?text=${encodeURIComponent(t)}`;const w=window.open(url,'_blank');if(!w)location.href=url};
+  $('#wCopy').onclick=()=>navigator.clipboard.writeText($('#fW').t.value).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));
 }
 function formPago(aid){
   const c=S.cfg;
@@ -410,6 +449,7 @@ document.addEventListener('click',e=>{
   case'editAlumna':formAlumna(S.alumnas[id]);break;
   case'borrarAlumna':confirmar(`Se borra ${nombre(id)} y sus pagos. Si dejó de venir, mejor editala y desmarcá “Alumna activa”.`,()=>{for(const p of Object.values(S.pagos))if(p.alumnaId===id){delete S.pagos[p.id];del('pagos',p.id)}delete S.alumnas[id];del('alumnas',id);render();toast('Alumna eliminada')});break;
   case'nuevoPago':formPago(id);break;
+  case'whatsapp':enviarWA(id);break;
   case'borrarPago':{const p=S.pagos[id];if(p)confirmar(`Borrar el pago del ${fFecha(p.fecha)} por ${money(p.monto)}.`,()=>{delete S.pagos[id];del('pagos',id);verAlumna(p.alumnaId);render()});break}
   case'toggle':{const{k,d}=sesion();const i=d.presentes.indexOf(id);i<0?d.presentes.push(id):d.presentes.splice(i,1);guardarSesion(k,d);break}
   case'agregarExtra':{const{d}=sesion();const esp=alumnasActivas().filter(a=>a.turnoId===ui.asisTurno).map(a=>a.id);pickAlumna([...esp,...d.extra],aid=>{const{k,d}=sesion();d.extra.push(aid);if(!d.presentes.includes(aid))d.presentes.push(aid);guardarSesion(k,d)});break}

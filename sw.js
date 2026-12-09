@@ -1,5 +1,5 @@
 // Guarda la app en el celular para que abra sin internet.
-const CACHE = 'corazonada-v1';
+const CACHE = 'corazonada-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './logo-largo.png', './icon-192.png', './icon-512.png', './icon-maskable.png', './fonts/nunito.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
